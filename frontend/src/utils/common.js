@@ -1,5 +1,6 @@
 import { marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
+export { formatOptions, getOptionLetter } from './options.js';
 
 let markedConfigured = false;
 
@@ -53,17 +54,6 @@ export function formatSeconds(sec) {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-
-//选项正则表达式
-export function formatOptions(str) {
-  if (!str) return [];
-  const regex = /[A-D][\.．、\s][\s\S]*?(?=[A-D][\.．、\s]|$)/g;
-  return (str.match(regex) || []).map(o => o.trim());
-}
-
-export function getOptionLetter(opt) {
-  return opt.trim().charAt(0).toUpperCase();
 }
 
 //markdown格式转html

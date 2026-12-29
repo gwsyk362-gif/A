@@ -170,6 +170,16 @@ npm run dev -- --port 15173
 
 后端启动时，`CORS_ALLOWED_ORIGINS` 需要包含 `http://localhost:15173`（或你的实际前端源）。
 
+### 5.2.1 题库结构校验
+
+后端启动后，可以运行只读校验脚本（使用与前端相同的选项拆分规则，检查题数、科目分布、知识点、选项、答案、解析、重复题干和测试占位题）：
+
+```powershell
+node scripts/validate-question-bank.mjs http://localhost:18080
+```
+
+期望输出以 `PASS` 开头；失败会指出具体 `ques_id` 和原因。
+
 ### 5.3 个人试用库
 
 `recommender_trial` 只保留静态学习内容（3 个科目、115 道校对后题目、文章和视频）和两个本地试用账号；不含 mock 答题、登录日志、Elo、SM-2、收藏或进度。两个账号分别是管理员和普通用户，凭据保存在项目外的本地备份目录，**不要提交或外传**。
@@ -228,10 +238,12 @@ $env:CORS_ALLOWED_ORIGINS = "http://localhost:15173"
 
 - 后端：JDK 17 下 86 个主代码 Java 文件编译通过并成功打 JAR；`/actuator/health` 为 UP。
 - 自动化测试：`mvn test` 共 12 个用例全部通过（AI 响应解析 8 个、服务层 4 个：未配置回退、正确选项拒绝、非法字母拒绝、缓存命中）。
+- 前端单元测试：`npm run test:unit` 共 7 个用例全部通过（选项标记边界、中文引号、逗号分隔、多行选项等）。
 - 前端：`npm run build` 成功；生产包生成成功。
 - 运行联通：新工作区后端 18080、前端 15173 已实际启动；`/generatePersonalized` 返回 200，`/subjects` 返回 200。
 - mock：默认 `/api/mock/run`、`/api/mock/login` 均返回 404；显式才可开启。
 - AI 工程路径：本地测试桩（`scripts/ai-stub.mjs`，用 `valid/invalid/error/slow` 四种模式）下成功、缓存命中 200；非 JSON、HTTP 500、2 秒超时均回退到题库原解析；正确选项返回 400。
+- 题库结构：`node scripts/validate-question-bank.mjs http://localhost:18080` 通过，115 题按前端真实规则都能拆成 A-D 四项。
 - 浏览器端到端：试用账号登录、练习答错、点击“AI 错题诊断”、四段结果渲染均成功。测试记录、缓存、登录日志和题目分数已清理，试用库恢复为干净状态。
 
 ## 8. 文档
