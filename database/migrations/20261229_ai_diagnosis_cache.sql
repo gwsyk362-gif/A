@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS ai_diagnosis_cache (
+    cache_id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    ques_id INT NOT NULL,
+    user_answer VARCHAR(16) NOT NULL,
+    model VARCHAR(80) NOT NULL,
+    prompt_version VARCHAR(32) NOT NULL,
+    question_hash CHAR(64) NOT NULL,
+    error_reason TEXT NOT NULL,
+    correct_approach TEXT NOT NULL,
+    key_knowledge TEXT NOT NULL,
+    memory_tip TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (cache_id),
+    UNIQUE KEY uk_ai_diag_cache (user_id, ques_id, user_answer, model, prompt_version),
+    KEY idx_ai_cache_question (ques_id),
+    CONSTRAINT fk_ai_cache_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE,
+    CONSTRAINT fk_ai_cache_question FOREIGN KEY (ques_id) REFERENCES questions (ques_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
