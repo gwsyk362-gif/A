@@ -106,6 +106,8 @@ Get-Content -Raw database/migrations/20261229_ai_diagnosis_cache.sql |
 
 或者使用 MySQL 客户端连接后执行 `SOURCE`。执行前确认当前数据库，尤其是不要对原工作区数据库做未经备份的修改。
 
+JDBC 本地连接注意：MySQL 8.4 默认可能使用 `caching_sha2_password`；在 `useSSL=false` 的本地开发连接下，Connector/J 需要 `allowPublicKeyRetrieval=true`，否则会在认证时抛出 `Public Key Retrieval is not allowed`。该参数只适用于本地开发；生产环境应使用合适的 TLS 配置。
+
 ## 6. 使用边界
 
 - 演示库用于界面展示和联调，不能当成真实学习样本。

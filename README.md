@@ -121,7 +121,7 @@ AI 诊断不在这条判分链路上，也不会触发 `saveRecordsAndUpdateScor
 | --- | --- | --- |
 | `DB_USERNAME` | MySQL 用户名 | `root` |
 | `DB_PASSWORD` | MySQL 密码 | 本地设置，不入库、不入 Git |
-| `DB_URL` | JDBC 地址，可切换演示库/试用库 | `jdbc:mysql://localhost:3306/recommender?...` |
+| `DB_URL` | JDBC 地址，可切换演示库/试用库；本地非 SSL 下需带 `allowPublicKeyRetrieval=true` | `jdbc:mysql://localhost:3306/recommender?...&useSSL=false&allowPublicKeyRetrieval=true` |
 | `CORS_ALLOWED_ORIGINS` | 允许的前端源，多个用逗号分隔 | `http://localhost:15173` |
 | `APP_DATA_MODE` | 页面数据模式标识；不设置时为 `unknown` | 演示库 `demo`，个人试用库 `trial` |
 | `MOCK_ENABLED` | 是否注册 mock 写入接口，默认 `false` | 仅隔离演示库临时用 `true` |
@@ -151,7 +151,7 @@ VITE_API_PROXY_TARGET=http://localhost:18080
 ```powershell
 $env:DB_USERNAME = "root"
 $env:DB_PASSWORD = "你的本地数据库密码"
-$env:DB_URL = "jdbc:mysql://localhost:3306/recommender?serverTimezone=GMT%2B8&useSSL=false"
+$env:DB_URL = "jdbc:mysql://localhost:3306/recommender?serverTimezone=GMT%2B8&useSSL=false&allowPublicKeyRetrieval=true"
 $env:APP_DATA_MODE = "demo"
 $env:JAVA_HOME = "D:\JAVA\jdk17"
 $mvn = "D:\JAVA\IntelliJ IDEA Community Edition 2024.3.1.1\plugins\maven\lib\maven3\bin\mvn.cmd"
@@ -189,7 +189,7 @@ node scripts/validate-question-bank.mjs http://localhost:18080
 切换试用库只需改 `DB_URL`，不要改代码：
 
 ```powershell
-$env:DB_URL = "jdbc:mysql://localhost:3306/recommender_trial?serverTimezone=GMT%2B8&useSSL=false"
+$env:DB_URL = "jdbc:mysql://localhost:3306/recommender_trial?serverTimezone=GMT%2B8&useSSL=false&allowPublicKeyRetrieval=true"
 $env:APP_DATA_MODE = "trial"
 $env:CORS_ALLOWED_ORIGINS = "http://localhost:15174"
 ```
@@ -197,7 +197,7 @@ $env:CORS_ALLOWED_ORIGINS = "http://localhost:15174"
 演示时才启用 mock，并且只在隔离的演示库开启：
 
 ```powershell
-$env:DB_URL = "jdbc:mysql://localhost:3306/recommender..."
+$env:DB_URL = "jdbc:mysql://localhost:3306/recommender?serverTimezone=GMT%2B8&useSSL=false&allowPublicKeyRetrieval=true"
 $env:APP_DATA_MODE = "demo"
 $env:MOCK_ENABLED = "true"
 $env:CORS_ALLOWED_ORIGINS = "http://localhost:15173"

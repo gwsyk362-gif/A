@@ -2,8 +2,8 @@ spring:
   datasource:
     # 数据库驱动类名
     driver-class-name: com.mysql.cj.jdbc.Driver
-    # 数据库连接 URL（serverTimezone 解决时区报错，useSSL 解决连接警告）
-    url: ${DB_URL:jdbc:mysql://localhost:3306/recommender?serverTimezone=GMT%2B8&useSSL=false}
+    # 数据库连接 URL（本地非 SSL 开发需要 allowPublicKeyRetrieval 以支持 caching_sha2_password）
+    url: ${DB_URL:jdbc:mysql://localhost:3306/recommender?serverTimezone=GMT%2B8&useSSL=false&allowPublicKeyRetrieval=true}
     # 数据库用户名
     username: ${DB_USERNAME}
     # 数据库密码
