@@ -1,1 +1,2 @@
 sample_id,date,ques_id,user_answer,correct_answer,model,cached,format_ok,answer_consistent,concept_ok,citation_honest,label,summary,action
+S01,2026-12-29,3,C,D,deepseek-chat,no,yes,yes,yes,yes,首条真实在线样本,四个字段齐全；错因分析、正确思路、关键知识点、记忆提示与题库标准答案 D 一致，未改写标准答案；首次调用为本地真实 DeepSeek 生成，随后同参数复调返回 cached=true,待继续积累样本；后续检查是否出现失败/编造案例
