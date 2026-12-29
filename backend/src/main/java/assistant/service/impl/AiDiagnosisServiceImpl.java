@@ -16,8 +16,8 @@ import assistant.mapper.UserMapper;
 import assistant.mapper.UserMemoryStateMapper;
 import assistant.mapper.UserSubjectScoreMapper;
 import assistant.service.AiDiagnosisService;
+import assistant.service.AiDiagnosisResponseParser;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +49,6 @@ public class AiDiagnosisServiceImpl implements AiDiagnosisService {
 
     private static final Pattern SINGLE_ANSWER = Pattern.compile("^[A-Fa-f]$");
     private static final Pattern LEADING_ANSWER = Pattern.compile("^([A-Fa-f])(?:[.、．:：)）\\s]|$)");
-    private static final int MAX_FIELD_LENGTH = 2000;
     private static final String NO_ANALYSIS_FALLBACK = "题库暂无解析，请先补充或校对题目解析。";
     private static final String SYSTEM_PROMPT = """
             你是一名严谨的计算机课程助教。请根据给定题目和学生的错误作答，生成简洁、可核验的错因诊断。
@@ -76,6 +75,7 @@ public class AiDiagnosisServiceImpl implements AiDiagnosisService {
     private final UserMemoryStateMapper userMemoryStateMapper;
     private final RestClient aiRestClient;
     private final ObjectMapper objectMapper;
+    private final AiDiagnosisResponseParser aiDiagnosisResponseParser;
 
     @Value("${app.ai.enabled:false}")
     private boolean aiEnabled;
@@ -148,7 +148,7 @@ public class AiDiagnosisServiceImpl implements AiDiagnosisService {
                         request.getUserId(), request.getQuesId(), cacheError.getClass().getSimpleName());
                 return successResponse(content, false, "诊断已生成，但缓存写入失败");
             }
-        } catch (InvalidAiResponseException e) {
+        } catch (AiDiagnosisResponseParser.InvalidResponseException e) {
             log.warn("AI 返回格式不符合约定，userId={}, quesId={}, reason={}",
                     request.getUserId(), request.getQuesId(), e.getMessage());
             return fallback(question, "AI 返回格式不符合约定，已回退到题库原解析。");
@@ -214,54 +214,7 @@ public class AiDiagnosisServiceImpl implements AiDiagnosisService {
                 .retrieve()
                 .body(String.class);
 
-        return parseModelContent(rawResponse);
-    }
-
-    private AiDiagnosisContent parseModelContent(String rawResponse) {
-        if (rawResponse == null || rawResponse.isBlank()) {
-            throw new InvalidAiResponseException("空响应");
-        }
-        try {
-            JsonNode response = objectMapper.readTree(rawResponse);
-            JsonNode choices = response.path("choices");
-            if (!choices.isArray() || choices.isEmpty()) {
-                throw new InvalidAiResponseException("缺少 choices");
-            }
-
-            String content = choices.get(0).path("message").path("content").asText("");
-            int start = content.indexOf('{');
-            int end = content.lastIndexOf('}');
-            if (start < 0 || end <= start) {
-                throw new InvalidAiResponseException("缺少 JSON 对象");
-            }
-
-            JsonNode diagnosis = objectMapper.readTree(content.substring(start, end + 1));
-            return AiDiagnosisContent.builder()
-                    .errorReason(requireField(diagnosis, "errorReason"))
-                    .correctApproach(requireField(diagnosis, "correctApproach"))
-                    .keyKnowledge(requireField(diagnosis, "keyKnowledge"))
-                    .memoryTip(requireField(diagnosis, "memoryTip"))
-                    .build();
-        } catch (InvalidAiResponseException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new InvalidAiResponseException("响应不是合法 JSON");
-        }
-    }
-
-    private String requireField(JsonNode root, String fieldName) {
-        JsonNode node = root.get(fieldName);
-        if (node == null || !node.isTextual()) {
-            throw new InvalidAiResponseException("缺少字符串字段 " + fieldName);
-        }
-        String value = node.asText().trim();
-        if (value.isEmpty()) {
-            throw new InvalidAiResponseException("字段 " + fieldName + " 为空");
-        }
-        if (value.length() > MAX_FIELD_LENGTH) {
-            throw new InvalidAiResponseException("字段 " + fieldName + " 过长");
-        }
-        return value;
+        return aiDiagnosisResponseParser.parse(rawResponse);
     }
 
     private AiDiagnosisCache findCache(Integer userId, Integer quesId, String userAnswer) {
@@ -389,9 +342,4 @@ public class AiDiagnosisServiceImpl implements AiDiagnosisService {
     private record CacheSaveResult(AiDiagnosisCache cache, boolean fromCache) {
     }
 
-    private static class InvalidAiResponseException extends RuntimeException {
-        InvalidAiResponseException(String message) {
-            super(message);
-        }
-    }
 }

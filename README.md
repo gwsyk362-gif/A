@@ -226,11 +226,12 @@ $env:CORS_ALLOWED_ORIGINS = "http://localhost:15173"
 
 ## 7. 验证记录（2026-12-29）
 
-- 后端：JDK 17 下 85 个 Java 文件编译通过并成功打 JAR；`/actuator/health` 为 UP。
+- 后端：JDK 17 下 86 个主代码 Java 文件编译通过并成功打 JAR；`/actuator/health` 为 UP。
+- 自动化测试：`mvn test` 共 12 个用例全部通过（AI 响应解析 8 个、服务层 4 个：未配置回退、正确选项拒绝、非法字母拒绝、缓存命中）。
 - 前端：`npm run build` 成功；生产包生成成功。
 - 运行联通：新工作区后端 18080、前端 15173 已实际启动；`/generatePersonalized` 返回 200，`/subjects` 返回 200。
 - mock：默认 `/api/mock/run`、`/api/mock/login` 均返回 404；显式才可开启。
-- AI 工程路径：本地测试桩下成功、缓存命中 200；非 JSON、HTTP 500、2 秒超时均回退到题库原解析；正确选项返回 400。
+- AI 工程路径：本地测试桩（`scripts/ai-stub.mjs`，用 `valid/invalid/error/slow` 四种模式）下成功、缓存命中 200；非 JSON、HTTP 500、2 秒超时均回退到题库原解析；正确选项返回 400。
 - 浏览器端到端：试用账号登录、练习答错、点击“AI 错题诊断”、四段结果渲染均成功。测试记录、缓存、登录日志和题目分数已清理，试用库恢复为干净状态。
 
 ## 8. 文档
