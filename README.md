@@ -123,6 +123,7 @@ AI 诊断不在这条判分链路上，也不会触发 `saveRecordsAndUpdateScor
 | `DB_PASSWORD` | MySQL 密码 | 本地设置，不入库、不入 Git |
 | `DB_URL` | JDBC 地址，可切换演示库/试用库 | `jdbc:mysql://localhost:3306/recommender?...` |
 | `CORS_ALLOWED_ORIGINS` | 允许的前端源，多个用逗号分隔 | `http://localhost:15173` |
+| `APP_DATA_MODE` | 页面数据模式标识；不设置时为 `unknown` | 演示库 `demo`，个人试用库 `trial` |
 | `MOCK_ENABLED` | 是否注册 mock 写入接口，默认 `false` | 仅隔离演示库临时用 `true` |
 | `AI_ENABLED` | 是否启用 AI 调用，默认 `false` | `true` |
 | `AI_API_URL` | OpenAI 兼容完整接口地址 | DeepSeek：`https://api.deepseek.com/chat/completions`；通义：`https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions` |
@@ -151,6 +152,7 @@ VITE_API_PROXY_TARGET=http://localhost:18080
 $env:DB_USERNAME = "root"
 $env:DB_PASSWORD = "你的本地数据库密码"
 $env:DB_URL = "jdbc:mysql://localhost:3306/recommender?serverTimezone=GMT%2B8&useSSL=false"
+$env:APP_DATA_MODE = "demo"
 $env:JAVA_HOME = "D:\JAVA\jdk17"
 $mvn = "D:\JAVA\IntelliJ IDEA Community Edition 2024.3.1.1\plugins\maven\lib\maven3\bin\mvn.cmd"
 & $mvn -B -DskipTests package
@@ -188,6 +190,7 @@ node scripts/validate-question-bank.mjs http://localhost:18080
 
 ```powershell
 $env:DB_URL = "jdbc:mysql://localhost:3306/recommender_trial?serverTimezone=GMT%2B8&useSSL=false"
+$env:APP_DATA_MODE = "trial"
 $env:CORS_ALLOWED_ORIGINS = "http://localhost:15174"
 ```
 
@@ -195,6 +198,7 @@ $env:CORS_ALLOWED_ORIGINS = "http://localhost:15174"
 
 ```powershell
 $env:DB_URL = "jdbc:mysql://localhost:3306/recommender..."
+$env:APP_DATA_MODE = "demo"
 $env:MOCK_ENABLED = "true"
 $env:CORS_ALLOWED_ORIGINS = "http://localhost:15173"
 ```
@@ -236,14 +240,15 @@ $env:CORS_ALLOWED_ORIGINS = "http://localhost:15173"
 
 ## 7. 验证记录（2026-12-29）
 
-- 后端：JDK 17 下 86 个主代码 Java 文件编译通过并成功打 JAR；`/actuator/health` 为 UP。
-- 自动化测试：`mvn test` 共 12 个用例全部通过（AI 响应解析 8 个、服务层 4 个：未配置回退、正确选项拒绝、非法字母拒绝、缓存命中）。
+- 后端：JDK 17 下 88 个主代码 Java 文件编译通过并成功打 JAR；`/actuator/health` 为 UP。
+- 自动化测试：`mvn test` 共 15 个用例全部通过（AI 响应解析 8 个、服务层 4 个、数据模式接口 3 个）。
 - 前端单元测试：`npm run test:unit` 共 7 个用例全部通过（选项标记边界、中文引号、逗号分隔、多行选项等）。
 - 前端：`npm run build` 成功；生产包生成成功。
 - 运行联通：新工作区后端 18080、前端 15173 已实际启动；`/generatePersonalized` 返回 200，`/subjects` 返回 200。
 - mock：默认 `/api/mock/run`、`/api/mock/login` 均返回 404；显式才可开启。
 - AI 工程路径：本地测试桩（`scripts/ai-stub.mjs`，用 `valid/invalid/error/slow` 四种模式）下成功、缓存命中 200；非 JSON、HTTP 500、2 秒超时均回退到题库原解析；正确选项返回 400。
 - 题库结构：`node scripts/validate-question-bank.mjs http://localhost:18080` 通过，115 题按前端真实规则都能拆成 A-D 四项。
+- 数据模式标识：后端 `/api/meta/data-mode` 在 `demo`、`trial`、未设置三种情况下给出明确文案；用户与管理员页头都显示徽标，未设置时显示“数据模式未标注”，不会默认冒充试用库。
 - 浏览器端到端：试用账号登录、练习答错、点击“AI 错题诊断”、四段结果渲染均成功。测试记录、缓存、登录日志和题目分数已清理，试用库恢复为干净状态。
 
 ## 8. 文档

@@ -18,6 +18,7 @@ mybatis-plus:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 app:
+  data-mode: ${APP_DATA_MODE:unknown}
   mock:
     # 默认关闭 mock 写入接口；仅在隔离的演示库中显式开启
     enabled: ${MOCK_ENABLED:false}

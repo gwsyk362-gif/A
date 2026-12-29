@@ -5,6 +5,7 @@
         <div class="header-left">
           <div class="admin-brand">
             <span class="brand-text">系统后台管理中心</span>
+            <DataModeBadge />
           </div>
         </div>
         <div class="admin-user-info">
@@ -24,6 +25,7 @@
   import { ref, onMounted } from 'vue';
   import { useRouter } from 'vue-router';
   import ManagerContent from './ManagerContent.vue';
+  import DataModeBadge from '../../components/DataModeBadge.vue';
 
   const router = useRouter();
   const adminName = ref('加载中...');

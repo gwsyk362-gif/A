@@ -112,3 +112,4 @@ Get-Content -Raw database/migrations/20261229_ai_diagnosis_cache.sql |
 - 个人试用库只让作者本人真实做题，保留真实答题记录、SM-2/Elo 变化和 AI 诊断记录。
 - AI 请求只增加 `ai_diagnosis_cache` 的行；答题、判分和状态更新仍只由原业务链路完成。
 - 对外报告数据时，写清楚“mock 演示库”和“单用户试用库”的区别，不混用统计。
+- 启动时用 `APP_DATA_MODE=demo` 或 `APP_DATA_MODE=trial` 显式声明数据模式；页面页头会显示对应徽标，未设置时显示“数据模式未标注”。这个徽标是界面提示，不能替代真实的数据库隔离。

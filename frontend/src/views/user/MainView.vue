@@ -6,6 +6,7 @@
           <span class="system-title" @click="router.push('/main')">🎓 个性化学习助手</span>
           <span v-if="isUserCenter" class="page-indicator"> | 个人中心</span>
           <span v-else class="page-indicator"> | 主页</span>
+          <DataModeBadge />
         </div>
 
         <div class="search-bar-container" >
@@ -42,6 +43,7 @@
 <script setup>
   import { ref, onMounted, computed } from 'vue';
   import { useRouter, useRoute } from 'vue-router';
+  import DataModeBadge from '../../components/DataModeBadge.vue';
 
   const router = useRouter();
   const route = useRoute();
