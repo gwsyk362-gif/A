@@ -211,7 +211,7 @@ $env:CORS_ALLOWED_ORIGINS = "http://localhost:15173"
 
 ### 6.1 演示库数据是 mock
 
-- `recommender` 是演示库：3 个科目、115 道校对后题目、19 个知识点、8 篇文章、19 个视频。
+- `recommender` 是演示库：3 个科目、115 道校对后题目、19 个知识点、8 篇文章、18 个视频（已清理标题为 `test` 的占位上传）。
 - 13 个用户 = 12 个模拟普通用户 + 1 个管理员。
 - `practice_records` 有 2,435 条，其中 **2,400 条**的 `rec_user_answer` 明确为“模拟系统自动答题”。其余 35 条不能自动推定为真实学习数据。
 - `user_memory_states` 有 798 条，`user_subject_scores` 有 36 条，登录日志 2,035 条；它们是模拟事件经过真实 Elo/SM-2 业务代码后的状态。
