@@ -257,6 +257,9 @@ $env:CORS_ALLOWED_ORIGINS = "http://localhost:15173"
 - [演示流程](docs/demo-script.md)
 - [复试问答准备](docs/defense-qa.md)
 - [数据库：演示库与试用库](docs/database.md)
+- [14 天单用户自用计划](docs/self-use-plan.md)
+- [每日自用记录模板](docs/templates/self-use-daily-log.csv)
+- [AI 输出抽检模板](docs/templates/ai-output-review-log.csv)
 
 ## 9. 目录
 
